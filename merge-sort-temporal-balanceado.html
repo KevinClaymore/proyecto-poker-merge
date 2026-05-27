@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge Sort Royale Casino</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #dfb743;
+            --gold-light: #fbe695;
+            --green: #0a4d36;
+            --green-dark: #04251a;
+            --felt-pattern: radial-gradient(circle at 50% 50%, rgba(20, 110, 80, 0.4), transparent 85%);
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: #020b08;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Tapete de Casino Profesional Limpio */
+        .casino-table {
+            width: 95vw;
+            height: 90vh;
+            max-width: 1400px;
+            max-height: 850px;
+            position: relative;
+            border-radius: 150px 150px 40px 40px;
+            background: var(--felt-pattern), linear-gradient(135deg, var(--green), var(--green-dark));
+            border: 24px solid #2e1602;
+            box-shadow: 
+                inset 0 0 120px rgba(0,0,0,0.9),
+                0 30px 60px rgba(0,0,0,0.7),
+                0 0 0 6px #130a02;
+            overflow: hidden;
+        }
+
+        /* Líneas doradas perimetrales clásicas */
+        .casino-table::before {
+            content: '';
+            position: absolute;
+            inset: 20px;
+            border-radius: 130px 130px 25px 25px;
+            border: 2px dashed rgba(223, 183, 67, 0.2);
+            pointer-events: none;
+        }
+
+        .casino-table::after {
+            content: 'MERGE SORT CASINO';
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(223, 183, 67, 0.04);
+            font-family: 'Cinzel', serif;
+            font-size: 36px;
+            letter-spacing: 16px;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        /* Encabezado */
+        .header-dealer {
+            position: absolute;
+            top: 35px;
+            width: 100%;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .casino-title {
+            font-family: 'Cinzel', serif;
+            font-size: 42px;
+            color: var(--gold);
+            letter-spacing: 4px;
+            font-weight: 900;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 20px rgba(223, 183, 67, 0.3);
+            background: linear-gradient(to bottom, var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .casino-subtitle {
+            margin-top: 4px;
+            color: #a3c7b9;
+            letter-spacing: 2px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        /* Marcadores superiores */
+        .hud-container {
+            position: absolute;
+            top: 125px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+
+        .hud-panel {
+            min-width: 180px;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--gold);
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(223,183,67,0.2);
+            text-align: center;
+        }
+
+        .hud-label {
+            font-size: 10px;
+            color: #8bb3a4;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .hud-value {
+            margin-top: 4px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(255,255,255,0.4);
+        }
+
+        /* Zona de Juego Activa */
+        .cards-board {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 5;
+        }
+
+        /* Naipes */
+        .card {
+            position: absolute;
+            width: 90px;
+            height: 135px;
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 
+                0 6px 15px rgba(0,0,0,0.4),
+                0 0 0 1px rgba(0,0,0,0.15);
+            user-select: none;
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            transform-origin: center;
+        }
+
+        .card.active-comparison {
+            box-shadow: 0 0 0 4px #52a1ff, 0 12px 25px rgba(0,0,0,0.6);
+            transform: scale(1.08) !important;
+            z-index: 100 !important;
+        }
+
+        .card.merged-highlight {
+            box-shadow: 0 0 0 4px var(--gold), 0 12px 25px rgba(0,0,0,0.5);
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #ffffff;
+            border-radius: 10px;
+        }
+
+        .card-suit-corner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 0.9;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .card-suit-corner.bottom {
+            transform: rotate(180deg);
+        }
+
+        .card-suit-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+        }
+
+        .red { color: #cc1b1b; }
+        .black { color: #1c1c1c; }
+
+        /* Etiquetas flotantes de los Subgrupos */
+        .subgroup-tag {
+            position: absolute;
+            padding: 6px 14px;
+            border-radius: 6px;
+            background: rgba(4, 37, 26, 0.95);
+            color: var(--gold-light);
+            border: 1px solid var(--gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            pointer-events: none;
+            transition: all 0.5s ease;
+            transform: translate(-50%, -100%);
+            z-index: 200;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+            white-space: nowrap;
+        }
+
+        /* Controles */
+        .bet-controls {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            z-index: 20;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: 1px solid var(--gold);
+            border-radius: 30px;
+            background: linear-gradient(to bottom, #2a1a08, #140c03);
+            color: var(--gold-light);
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: all 0.2s ease;
+            min-width: 150px;
+        }
+
+        button:hover:not(:disabled) {
+            background: linear-gradient(to bottom, var(--gold), #96741b);
+            color: #000;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(223,183,67,0.3);
+        }
+
+        button:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+            border-color: #555;
+        }
+
+        .footer-brand {
+            position: absolute;
+            bottom: 12px;
+            right: 25px;
+            color: rgba(255, 255, 255, 0.15);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="casino-table">
+    <div class="header-dealer">
+        <div class="casino-title">MERGE SORT ROYALE</div>
+        <div class="casino-subtitle">Mesa de Ordenamiento de Naipes Recursivos</div>
+    </div>
+
+    <div class="hud-container">
+        <div class="hud-panel">
+            <div class="hud-label">Estado de Mesa</div>
+            <div class="hud-value" id="statusText">Esperando Apuesta</div>
+        </div>
+        <div class="hud-panel">
+            <div class="hud-label">Cartas</div>
+            <div class="hud-value" id="cardsCountText">0</div>
+        </div>
+        <div class="hud-panel">
+            <div class="hud-label">Operación / Paso</div>
+            <div class="hud-value" id="stepText">0</div>
+        </div>
+    </div>
+
+    <div class="cards-board" id="cardsBoard"></div>
+
+    <div class="bet-controls">
+        <button id="shuffleBtn">🎴 Mezclar Mano</button>
+        <button id="startBtn" disabled>🃏 Registrar Pasos</button>
+        <button id="prevBtn" disabled>⬅ Paso Anterior</button>
+        <button id="nextBtn" disabled>➜ Paso Siguiente</button>
+        <button id="resetBtn">♻ Reiniciar Todo</button>
+    </div>
+
+    <div class="footer-brand" id="footerBrand">LAS VEGAS ALGORITHM CORP</div>
+</div>
+
+<script>
+    const board = document.getElementById('cardsBoard');
+    const statusText = document.getElementById('statusText');
+    const cardsCountText = document.getElementById('cardsCountText');
+    const stepText = document.getElementById('stepText');
+    const footerBrand = document.getElementById('footerBrand');
+
+    const shuffleBtn = document.getElementById('shuffleBtn');
+    const startBtn = document.getElementById('startBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const suits = ['♠','♥','♦','♣'];
+    const cardValues = [
+        {l:'A', r:1}, {l:'2', r:2}, {l:'3', r:3}, {l:'4', r:4}, {l:'5', r:5},
+        {l:'6', r:6}, {l:'7', r:7}, {l:'8', r:8}, {l:'9', r:9}, {l:'10', r:10},
+        {l:'J', r:11}, {l:'Q', r:12}, {l:'K', r:13}
+    ];
+    const colors = {'♠':'black', '♣':'black', '♥':'red', '♦':'red'};
+
+    let numCards = 8; 
+    let deckState = [];  
+    let historySteps = [];
+    let trackPointer = 0; 
+
+    function buildRandomHand() {
+        board.innerHTML = '';
+        deckState = [];
+        historySteps = [];
+        trackPointer = 0;
+        stepText.innerText = "0";
+
+        numCards = Math.floor(Math.random() * (10 - 4 + 1)) + 4;
+        cardsCountText.innerText = numCards;
+        footerBrand.innerText = `LAS VEGAS ALGORITHM CORP • DECK SIZE: ${numCards}`;
+
+        let pool = [];
+        suits.forEach(s => {
+            cardValues.forEach(v => {
+                pool.push({ label: v.l, rank: v.r, suit: s, id: Math.random() });
+            });
+        });
+
+        pool.sort(() => Math.random() - 0.5);
+        
+        for(let i=0; i < numCards; i++) {
+            let item = pool[i];
+            const cardEl = document.createElement('div');
+            cardEl.className = `card ${colors[item.suit]}`;
+            cardEl.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-suit-corner"><span>${item.label}</span><span>${item.suit}</span></div>
+                    <div class="card-suit-center">${item.suit}</div>
+                    <div class="card-suit-corner bottom"><span>${item.label}</span><span>${item.suit}</span></div>
+                </div>
+            `;
+            board.appendChild(cardEl);
+            
+            deckState.push({
+                ...item,
+                element: cardEl,
+                initialIndex: i
+            });
+        }
+        
+        positionCardsNormal();
+        statusText.innerText = "Mazo Listo";
+        startBtn.disabled = false;
+        nextBtn.disabled = true;
+        prevBtn.disabled = true;
+    }
+
+    function positionCardsNormal() {
+        clearTags();
+        const cardWidth = 90;
+        const gap = 20;
+        const totalW = (numCards * cardWidth) + ((numCards - 1) * gap);
+        const startX = (board.offsetWidth - totalW) / 2;
+        const centerY = board.offsetHeight / 2 - 20;
+
+        deckState.forEach((card, i) => {
+            card.element.classList.remove('active-comparison', 'merged-highlight');
+            card.element.style.left = `${startX + i * (cardWidth + gap)}px`;
+            card.element.style.top = `${centerY}px`;
+            card.element.style.transform = `rotate(${(i - (numCards-1)/2) * 2}deg)`;
+            card.element.style.zIndex = i;
+        });
+    }
+
+    function recordMergeSort() {
+        historySteps = [];
+        let workingArray = deckState.map((c, index) => ({ ...c, currentIndex: index }));
+
+        function runMergeSort(arr, depth, leftBound) {
+            if (arr.length <= 1) return arr;
+
+            const mid = Math.floor(arr.length / 2);
+            const leftSlice = arr.slice(0, mid);
+            const rightSlice = arr.slice(mid);
+
+            historySteps.push({
+                type: 'DIVIDE',
+                message: `Dividiendo segmento de tamaño ${arr.length}`,
+                snapshot: workingArray.map(c => ({...c})),
+                meta: { leftSlice: leftSlice.map(c => c.id), rightSlice: rightSlice.map(c => c.id), depth, leftBound, totalLength: arr.length }
+            });
+
+            const sortedLeft = runMergeSort(leftSlice, depth + 1, leftBound);
+            const sortedRight = runMergeSort(rightSlice, depth + 1, leftBound + mid);
+
+            let merged = [];
+            let i = 0, j = 0;
+
+            while (i < sortedLeft.length && j < sortedRight.length) {
+                historySteps.push({
+                    type: 'COMPARE',
+                    message: `Comparando: ${sortedLeft[i].label}${sortedLeft[i].suit} vs ${sortedRight[j].label}${sortedRight[j].suit}`,
+                    snapshot: workingArray.map(c => ({...c})),
+                    meta: { activeIds: [sortedLeft[i].id, sortedRight[j].id], depth, leftBound, totalLength: arr.length }
+                });
+
+                if (sortedLeft[i].rank <= sortedRight[j].rank) {
+                    merged.push(sortedLeft[i++]);
+                } else {
+                    merged.push(sortedRight[j++]);
+                }
+            }
+
+            while (i < sortedLeft.length) merged.push(sortedLeft[i++]);
+            while (j < sortedRight.length) merged.push(sortedRight[j++]);
+
+            let trackingIdx = 0;
+            for (let k = leftBound; k < leftBound + arr.length; k++) {
+                workingArray[k] = merged[trackingIdx++];
+            }
+
+            historySteps.push({
+                type: 'MERGE',
+                message: `Bloque combinado y ordenado`,
+                snapshot: workingArray.map(c => ({...c})),
+                meta: { mergedIds: merged.map(c => c.id), depth, leftBound, totalLength: arr.length }
+            });
+
+            return merged;
+        }
+
+        runMergeSort(workingArray, 0, 0);
+        
+        trackPointer = 0;
+        stepText.innerText = `0 / ${historySteps.length}`;
+        statusText.innerText = "Pasos Registrados";
+        nextBtn.disabled = false;
+        prevBtn.disabled = true;
+        startBtn.disabled = true;
+    }
+
+    function renderStep(stepIndex) {
+        clearTags();
+        
+        if (stepIndex < 0) {
+            positionCardsNormal();
+            statusText.innerText = "Mazo Inicial";
+            stepText.innerText = `0 / ${historySteps.length}`;
+            prevBtn.disabled = true;
+            nextBtn.disabled = false;
+            return;
+        }
+
+        const step = historySteps[stepIndex];
+        statusText.innerText = step.message;
+        stepText.innerText = `${stepIndex + 1} / ${historySteps.length}`;
+
+        const boardW = board.offsetWidth;
+        const cardWidth = 90;
+        const baseGap = 15;
+        
+        let totalXInContext = 0;
+        let countInContext = 0;
+        let contextY = 0;
+
+        step.snapshot.forEach((snapCard, index) => {
+            const realCard = deckState.find(c => c.id === snapCard.id);
+            realCard.element.classList.remove('active-comparison', 'merged-highlight');
+
+            let targetY = board.offsetHeight / 2 - 25; 
+            let targetX = (boardW / 2) + ((index - (numCards / 2)) * (cardWidth + baseGap));
+
+            if(step.meta) {
+                const startIdx = step.meta.leftBound;
+                const endIdx = startIdx + step.meta.totalLength;
+
+                if(index >= startIdx && index < endIdx) {
+                    targetY += (step.meta.depth * 45); 
+                    
+                    if(step.type === 'DIVIDE') {
+                        let isLeft = step.meta.leftSlice.includes(snapCard.id);
+                        targetX += isLeft ? -35 : 35;
+                    }
+
+                    totalXInContext += targetX;
+                    countInContext++;
+                    contextY = targetY; 
+                }
+            }
+
+            realCard.element.style.left = `${targetX}px`;
+            realCard.element.style.top = `${targetY}px`;
+            realCard.element.style.transform = `rotate(0deg)`;
+            realCard.element.style.zIndex = index;
+
+            if(step.type === 'COMPARE' && step.meta.activeIds.includes(snapCard.id)) {
+                realCard.element.classList.add('active-comparison');
+            }
+            if(step.type === 'MERGE' && step.meta.mergedIds.includes(snapCard.id)) {
+                realCard.element.classList.add('merged-highlight');
+            }
+        });
+
+        if(countInContext > 0) {
+            const groupCenterX = (totalXInContext / countInContext) + (cardWidth / 2);
+            const groupCenterY = contextY - 15; 
+
+            if(step.type === 'DIVIDE') {
+                const midBound = step.meta.leftBound + Math.floor(step.meta.totalLength / 2);
+                let leftX = 0, leftCount = 0, rightX = 0, rightCount = 0;
+                
+                step.snapshot.forEach((snapCard, index) => {
+                    if(index >= step.meta.leftBound && index < step.meta.leftBound + step.meta.totalLength) {
+                        let targetX = (boardW / 2) + ((index - (numCards / 2)) * (cardWidth + baseGap));
+                        if(index < midBound) { leftX += (targetX - 35); leftCount++; }
+                        else { rightX += (targetX + 35); rightCount++; }
+                    }
+                });
+
+                if(leftCount > 0) createSubgroupTag("Mitad Izq.", (leftX / leftCount) + (cardWidth / 2), groupCenterY);
+                if(rightCount > 0) createSubgroupTag("Mitad Der.", (rightX / rightCount) + (cardWidth / 2), groupCenterY);
+
+            } else if(step.type === 'COMPARE') {
+                createSubgroupTag("Comparando", groupCenterX, groupCenterY);
+            } else if(step.type === 'MERGE') {
+                createSubgroupTag("Fusión", groupCenterX, groupCenterY);
+            }
+        }
+
+        prevBtn.disabled = false;
+        nextBtn.disabled = (stepIndex === historySteps.length - 1);
+    }
+
+    function performNextStep() {
+        if (trackPointer < historySteps.length) {
+            renderStep(trackPointer);
+            trackPointer++;
+        } else {
+            statusText.innerText = "Mesa Completamente Ordenada";
+            positionCardsNormal();
+            deckState.forEach(c => c.element.classList.add('merged-highlight'));
+            nextBtn.disabled = true;
+        }
+    }
+
+    function performPrevStep() {
+        if (trackPointer > 0) {
+            trackPointer--;
+            renderStep(trackPointer - 1);
+        }
+    }
+
+    function createSubgroupTag(text, x, y) {
+        const tag = document.createElement('div');
+        tag.className = 'subgroup-tag';
+        tag.innerText = text;
+        tag.style.left = `${x}px`;
+        tag.style.top = `${y}px`;
+        board.appendChild(tag);
+    }
+
+    function clearTags() {
+        document.querySelectorAll('.subgroup-tag').forEach(t => t.remove());
+    }
+
+    shuffleBtn.onclick = buildRandomHand;
+    startBtn.onclick = recordMergeSort;
+    nextBtn.onclick = performNextStep;
+    prevBtn.onclick = performPrevStep;
+    resetBtn.onclick = buildRandomHand;
+
+    buildRandomHand();
+</script>
+
+</body>
+</html>
